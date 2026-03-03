@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="vn">
+<head>
+    <meta charset="UTF-8">
+    <title>QuanLiPlaylistNhacYeuThich</title>
+</head>
+<body>
+<script>
+    let playlist = [
+        { id: "S001", title: "Shape of You", artist: "Ed Sheeran", genre: "Pop", duration: 233 },
+        { id: "S002", title: "See You Again", artist: "Wiz Khalifa", genre: "Rap", duration: 230 },
+        { id: "S003", title: "Dancing in the Dark", artist: "Joji", genre: "Ballad", duration: 220 },
+        { id: "S004", title: "Believer", artist: "Imagine Dragons", genre: "Rock", duration: 204 },
+        { id: "S005", title: "Not Enough", artist: "Khai Dreams", genre: "Indie", duration: 164 }
+    ];
+
+    const validGenres = ["Pop","Rap","Ballad","Rock","Electronic","Indie"];
+
+    function viewAllSongs() {
+        if (playlist.length === 0) {
+            console.log("Playlist hiện đang trống.");
+            return;
+        }
+        console.log("===== Danh sách bài hát =====");
+        playlist.forEach(song => {
+            console.log(`${song.id} | ${song.title} - ${song.artist} | ${song.genre} | ${song.duration}s`);
+        });
+    }
+
+    function addSong() {
+        let id = prompt("Nhập ID:").trim();
+        if (!id) {
+            console.error("ID không được để trống.");
+            return;
+        }
+        if (playlist.some(s => s.id === id)) {
+            console.error("ID đã tồn tại, vui lòng chọn ID khác.");
+            return;
+        }
+
+        let title = prompt("Nhập tên bài hát:").trim();
+        if (!title) {
+            console.error("Tên bài hát không được để trống.");
+            return;
+        }
+
+        let artist = prompt("Nhập tên nghệ sĩ:").trim();
+        if (!artist) {
+            console.error("Tên nghệ sĩ không được để trống.");
+            return;
+        }
+
+        if (playlist.some(s => s.title.toLowerCase() === title.toLowerCase() &&
+                               s.artist.toLowerCase() === artist.toLowerCase())) {
+            console.error("Bài hát này đã có trong playlist.");
+            return;
+        }
+
+        let genre = prompt("Nhập thể loại:").trim();
+        if (!validGenres.includes(genre)) {
+            console.error("Thể loại không hợp lệ. Phải là một trong: " + validGenres.join(", "));
+            return;
+        }
+
+        let duration = parseInt(prompt("Nhập thời lượng (giây):"));
+        if (isNaN(duration) || duration <= 0) {
+            console.error("Thời lượng phải là số nguyên và lớn hơn 0.");
+            return;
+        }
+
+        playlist.push({id, title, artist, genre, duration});
+        console.log(`Đã thêm bài hát: ${title} - ${artist} vào playlist!`);
+    }
+
+    function deleteSong() {
+        let title = prompt("Nhập tên bài hát cần xóa:").trim();
+        let index = playlist.findIndex(s => s.title.toLowerCase() === title.toLowerCase());
+        if (index === -1) {
+            console.error(`Bài hát ${title} không có trong playlist.`);
+            return;
+        }
+        let confirmDelete = confirm(`Bạn có chắc chắn muốn xóa bài hát ${title}?`);
+        if (confirmDelete) {
+            playlist.splice(index,1);
+            console.log(`Đã xóa bài hát ${title} thành công!`);
+        } else {
+            console.log("Đã hủy thao tác xóa.");
+        }
+    }
+
+    function updateSong() {
+        let title = prompt("Nhập tên bài hát cần cập nhật:").trim();
+        let song = playlist.find(s => s.title.toLowerCase() === title.toLowerCase());
+        if (!song) {
+            console.error(`Bài hát ${title} không có trong playlist!`);
+            return;
+        }
+
+        let newDuration = prompt("Nhập thời lượng mới (giây, bỏ trống nếu không đổi):").trim();
+        if (newDuration) {
+            newDuration = parseInt(newDuration);
+            if (isNaN(newDuration) || newDuration <= 0) {
+                console.error("Thời lượng phải là số nguyên và lớn hơn 0.");
+                return;
+            }
+            song.duration = newDuration;
+        }
+
+        let newGenre = prompt("Nhập thể loại mới (bỏ trống nếu không đổi):").trim();
+        if (newGenre) {
+            if (!validGenres.includes(newGenre)) {
+                console.error("Thể loại không hợp lệ. Phải là một trong: " + validGenres.join(", "));
+                return;
+            }
+            song.genre = newGenre;
+        }
+
+        console.log(`Đã cập nhật bài hát: ${song.title} - ${song.artist}`);
+    }
+
+    function searchSong() {
+        let option = prompt("Tìm theo (1) Title hoặc (2) Artist:");
+        if (option === "1") {
+            let title = prompt("Nhập title:").trim();
+            let song = playlist.find(s => s.title.toLowerCase() === title.toLowerCase());
+            if (!song) {
+                console.error(`Không tìm thấy bài hát nào có tiêu đề ${title}.`);
+            } else {
+                console.log(`Bài hát tìm thấy: ${song.title} - ${song.artist}, Thể loại: ${song.genre}, Thời lượng: ${song.duration} giây`);
+            }
+        } else if (option === "2") {
+            let artist = prompt("Nhập artist:").trim();
+            let songs = playlist.filter(s => s.artist.toLowerCase() === artist.toLowerCase());
+            if (songs.length === 0) {
+                console.error(`Không có bài hát nào của nghệ sĩ ${artist}.`);
+            } else {
+                console.log(`===== Các bài hát của ${artist} =====`);
+                songs.forEach(s => console.log(`${s.title} | ${s.genre} | ${s.duration}s`));
+            }
+        } else {
+            console.error("Lựa chọn không hợp lệ.");
+        }
+    }
+    function SortSongByGenre() {
+        let genre = prompt("Nhập thể loại muốn lọc:").trim();
+        if (!validGenres.includes(genre)) {
+            console.error("Thể loại không hợp lệ. Phải là một trong: " + validGenres.join(", "));
+            return;
+        }
+        let songs = playlist.filter(s => s.genre.toLowerCase() === genre.toLowerCase());
+        if (songs.length === 0) {
+            console.log(`Không có bài hát nào thuộc thể loại ${genre}.`);
+        } else {
+            console.log(`===== Các bài hát thể loại ${genre} =====`);
+            songs.forEach(s => console.log(`${s.title} - ${s.artist} | ${s.duration}s`));
+        }
+    }
+    function calculateTotalDuration() {
+        let totalDuration = playlist.reduce((total, song) => total + song.duration, 0);
+        console.log(`Tổng thời lượng của playlist là: ${totalDuration} giây.`);
+    }
+
+    function mainMenu() {
+        let choice;
+        do {
+            choice = prompt(
+                    "===== MENU QUẢN LÝ PLAYLIST =====\n" +
+                    "1. Xem tất cả bài hát\n" +
+                    "2. Thêm bài hát\n" +
+                    "3. Xóa bài hát\n" +
+                    "4. Cập nhật bài hát\n" +
+                    "5. Tìm kiếm bài hát\n" +
+                    "6. Lọc bài hát theo thể loại\n" +   
+                    "7. Tính Tổng thời lượng Playlist\n" +
+                    "0. Thoát\n" +
+                    "Nhập lựa chọn:"
+                );
+
+        
+            switch (choice) {
+                case "1":
+                    viewAllSongs();
+                    break;
+                case "2":
+                    addSong();
+                    break;
+                case "3":
+                    deleteSong();
+                    break;
+                case "4":
+                    updateSong();
+                    break;
+                case "5":
+                    searchSong();
+                    break;
+                case "6":
+                    SortSongByGenre();
+                    break;
+                case "7":
+                    calculateTotalDuration();
+                    break;
+                case "0":
+                    console.log("Thoát chương trình.");
+                    break;
+                default:
+                    console.error("Lựa chọn không hợp lệ, vui lòng nhập lại.");
+            }
+        } while (choice !== "0");
+    }
+
+    mainMenu();
+</script>
+</body>
+</html>
